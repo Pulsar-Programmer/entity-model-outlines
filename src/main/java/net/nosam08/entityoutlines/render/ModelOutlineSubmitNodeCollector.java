@@ -130,6 +130,53 @@ public class ModelOutlineSubmitNodeCollector implements SubmitNodeCollector {
         ItemStackRenderState.FoilType foilType
     ) {
         this.delegate.submitItem(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, foilType);
+        List<BakedQuad> allQuads = quads.all();
+        if (allQuads.isEmpty()) {
+            return;
+        }
+        boolean isFlat2DItem = isFlat2DItem(allQuads);
+        this.delegate.submitCustomGeometry(poseStack, this.outlineRenderType, (pose, consumer) -> {
+            QuadEdgeCollector collector = new QuadEdgeCollector(consumer, this.color, this.lineWidth);
+            for (BakedQuad quad : allQuads) {
+                if (isFlat2DItem && isFullUnitXYQuad(quad)) {
+                    continue;
+                }
+                collector.emitBakedQuad(pose, quad);
+            }
+            collector.flush();
+        });
+    }
+
+    private static boolean isFlat2DItem(List<BakedQuad> quads) {
+        if (quads.size() <= 2) {
+            return false;
+        }
+        float minZ = Float.MAX_VALUE;
+        float maxZ = -Float.MAX_VALUE;
+        for (BakedQuad quad : quads) {
+            for (int i = 0; i < 4; i++) {
+                float z = quad.position(i).z();
+                if (z < minZ) minZ = z;
+                if (z > maxZ) maxZ = z;
+            }
+        }
+        return (maxZ - minZ) <= 0.15f;
+    }
+
+    private static boolean isFullUnitXYQuad(BakedQuad quad) {
+        float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE;
+        float minY = Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+        float minZ = Float.MAX_VALUE, maxZ = -Float.MAX_VALUE;
+        for (int i = 0; i < 4; i++) {
+            var p = quad.position(i);
+            if (p.x() < minX) minX = p.x();
+            if (p.x() > maxX) maxX = p.x();
+            if (p.y() < minY) minY = p.y();
+            if (p.y() > maxY) maxY = p.y();
+            if (p.z() < minZ) minZ = p.z();
+            if (p.z() > maxZ) maxZ = p.z();
+        }
+        return (maxX - minX) >= 0.99f && (maxY - minY) >= 0.99f && (maxZ - minZ) < 0.001f;
     }
 
     @Override
