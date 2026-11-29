@@ -63,6 +63,7 @@ jobs:
           cat RELEASE_NOTES.md
 
       - name: Publish
+        id: publish
         uses: Kir-Antipov/mc-publish@v3.3
         with:
           modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
@@ -78,3 +79,12 @@ jobs:
           version: ${{ steps.release.outputs.version }}
           version-type: release
           changelog-file: RELEASE_NOTES.md
+
+      - name: Report release links
+        env:
+          GITHUB_RELEASE_URL: ${{ steps.publish.outputs.github-url }}
+          MODRINTH_RELEASE_URL: ${{ steps.publish.outputs.modrinth-url }}
+          CURSEFORGE_RELEASE_URL: ${{ steps.publish.outputs.curseforge-url }}
+        run: |
+          printf 'GitHub %s\nModrinth %s\nCurseForge %s\n' \
+            "$GITHUB_RELEASE_URL" "$MODRINTH_RELEASE_URL" "$CURSEFORGE_RELEASE_URL" | tee -a "$GITHUB_STEP_SUMMARY"
