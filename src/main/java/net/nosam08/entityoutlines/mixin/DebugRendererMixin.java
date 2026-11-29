@@ -30,23 +30,23 @@ public class DebugRendererMixin {
         if (client.level == null) {
             return;
         }
-        long fadeInMillis = Util.toMillis(client.options.chunkSectionFadeInTime().get());
-        int color = ARGB.opaque(EntityOutlinesClient.CONFIG.hitboxColor.getRGB());
-        float lineWidth = (float) EntityOutlinesClient.CONFIG.hitboxLineWidth;
-
-        for (Entity entity : client.level.entitiesForRendering()) {
-            if (entity.isInvisible() || !EntityOutlinesClient.shouldHighlightHitbox(client, entity)) {
-                continue;
-            }
-            float entityPartialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(
-                !client.level.tickRateManager().isEntityFrozen(entity)
-            );
-            if (!client.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, entityPartialTick, fadeInMillis)) {
-                continue;
-            }
-            Vec3 offset = entity.getPosition(entityPartialTick).subtract(entity.position());
-            AABB box = entity.getBoundingBox().move(offset);
-            Gizmos.cuboid(box, GizmoStyle.stroke(color, lineWidth));
+        Entity target = EntityOutlinesClient.getHighlightTarget(client);
+        int color = EntityOutlinesClient.CONFIG.hitboxColor.getRGB();
+        if (ARGB.alpha(color) == 0 || !EntityOutlinesClient.shouldHighlightHitbox(client, target)) {
+            return;
         }
+
+        Entity renderEntity = EntityOutlinesClient.getModelEntity(target);
+        long fadeInMillis = Util.toMillis(client.options.chunkSectionFadeInTime().get());
+        float entityPartialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(
+            !client.level.tickRateManager().isEntityFrozen(renderEntity)
+        );
+        if (!client.levelExtractor.isEntityVisible(renderEntity, frustum, camX, camY, camZ, entityPartialTick, fadeInMillis)) {
+            return;
+        }
+        Vec3 offset = target.getPosition(entityPartialTick).subtract(target.position());
+        AABB box = target.getBoundingBox().move(offset);
+        float lineWidth = (float) EntityOutlinesClient.CONFIG.hitboxLineWidth;
+        Gizmos.cuboid(box, GizmoStyle.stroke(color, lineWidth));
     }
 }

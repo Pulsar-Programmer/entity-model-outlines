@@ -1,3 +1,9 @@
+1.0.1+26.3
+- Keep entity models visible and outlined, including primed TNT, TNT minecart cargo, item frames, and falling blocks.
+- Outline the Ender Dragon and highlight the targeted body part's hitbox.
+- Honor custom hitbox opacity and show hitboxes for targetable invisible entities.
+- Highlight arrows in reach when no vanilla entity is targeted, with block occlusion and entity filtering.
+
 1.0.0+26.3
 - Initial release of Entity Outlines for Minecraft 26.3 (Fabric)
 - WalksyLib configuration screen with Mod Menu integration

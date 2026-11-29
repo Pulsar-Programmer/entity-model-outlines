@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashSet;
 import java.util.Set;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadView;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
@@ -46,6 +47,13 @@ public final class QuadEdgeCollector implements VertexConsumer {
         addEdge(this.tmpB.x, this.tmpB.y, this.tmpB.z, this.tmpC.x, this.tmpC.y, this.tmpC.z);
         addEdge(this.tmpC.x, this.tmpC.y, this.tmpC.z, this.tmpD.x, this.tmpD.y, this.tmpD.z);
         addEdge(this.tmpD.x, this.tmpD.y, this.tmpD.z, this.tmpA.x, this.tmpA.y, this.tmpA.z);
+    }
+
+    public void emitMeshQuad(PoseStack.Pose pose, QuadView quad) {
+        for (int vertex = 0; vertex < 4; vertex++) {
+            pose.pose().transformPosition(quad.x(vertex), quad.y(vertex), quad.z(vertex), this.tmpA);
+            addVertex(this.tmpA.x, this.tmpA.y, this.tmpA.z);
+        }
     }
 
     private static void transform(Matrix4fc mat, Vector3fc src, Vector3f dst) {

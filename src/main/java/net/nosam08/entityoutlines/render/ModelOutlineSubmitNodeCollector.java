@@ -2,14 +2,22 @@ package net.nosam08.entityoutlines.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.client.renderer.v1.Renderer;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.Mesh;
+import net.fabricmc.fabric.api.client.renderer.v1.mesh.MeshView;
+import net.fabricmc.fabric.api.client.rendering.v1.SubmitRenderPhase;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.renderer.gizmos.DrawableGizmoPrimitives;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -105,6 +113,30 @@ public class ModelOutlineSubmitNodeCollector implements SubmitNodeCollector {
         int outlineColor
     ) {
         this.delegate.submitBlockModel(poseStack, renderType, parts, tintLayers, lightCoords, overlayCoords, outlineColor);
+        if (!renderType.isOutline()) {
+            submitBlockEdges(poseStack, parts, null);
+        }
+    }
+
+    @Override
+    public void submitBlockModel(
+        PoseStack poseStack,
+        Function<ChunkSectionLayer, RenderType> renderTypes,
+        boolean translucent,
+        List<BlockStateModelPart> parts,
+        Mesh mesh,
+        int[] tintLayers,
+        int lightCoords,
+        int overlayCoords,
+        int outlineColor
+    ) {
+        this.delegate.submitBlockModel(
+            poseStack, renderTypes, translucent, parts, mesh, tintLayers, lightCoords, overlayCoords, outlineColor
+        );
+        submitBlockEdges(poseStack, parts, mesh);
+    }
+
+    private void submitBlockEdges(PoseStack poseStack, List<BlockStateModelPart> parts, MeshView mesh) {
         this.delegate.submitCustomGeometry(poseStack, this.outlineRenderType, (pose, consumer) -> {
             QuadEdgeCollector collector = new QuadEdgeCollector(consumer, this.color, this.lineWidth);
             for (BlockStateModelPart part : parts) {
@@ -113,6 +145,9 @@ public class ModelOutlineSubmitNodeCollector implements SubmitNodeCollector {
                         collector.emitBakedQuad(pose, quad);
                     }
                 }
+            }
+            if (mesh != null) {
+                mesh.forEach(quad -> collector.emitMeshQuad(pose, quad));
             }
             collector.flush();
         });
@@ -130,8 +165,30 @@ public class ModelOutlineSubmitNodeCollector implements SubmitNodeCollector {
         ItemStackRenderState.FoilType foilType
     ) {
         this.delegate.submitItem(poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, foilType);
+        submitItemEdges(poseStack, quads, null);
+    }
+
+    @Override
+    public void submitItem(
+        PoseStack poseStack,
+        ItemDisplayContext displayContext,
+        int lightCoords,
+        int overlayCoords,
+        int outlineColor,
+        int[] tintLayers,
+        ItemQuads quads,
+        MeshView mesh,
+        ItemStackRenderState.FoilType foilType
+    ) {
+        this.delegate.submitItem(
+            poseStack, displayContext, lightCoords, overlayCoords, outlineColor, tintLayers, quads, mesh, foilType
+        );
+        submitItemEdges(poseStack, quads, mesh);
+    }
+
+    private void submitItemEdges(PoseStack poseStack, ItemQuads quads, MeshView mesh) {
         List<BakedQuad> allQuads = quads.all();
-        if (allQuads.isEmpty()) {
+        if (allQuads.isEmpty() && (mesh == null || mesh.size() == 0)) {
             return;
         }
         boolean isFlat2DItem = isFlat2DItem(allQuads);
@@ -142,6 +199,9 @@ public class ModelOutlineSubmitNodeCollector implements SubmitNodeCollector {
                     continue;
                 }
                 collector.emitBakedQuad(pose, quad);
+            }
+            if (mesh != null) {
+                mesh.forEach(quad -> collector.emitMeshQuad(pose, quad));
             }
             collector.flush();
         });
@@ -275,11 +335,35 @@ public class ModelOutlineSubmitNodeCollector implements SubmitNodeCollector {
     @Override
     public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState state, int outlineColor) {
         this.delegate.submitMovingBlock(poseStack, state, outlineColor);
+        this.delegate.submitCustomGeometry(poseStack, this.outlineRenderType, (pose, consumer) -> {
+            Minecraft client = Minecraft.getInstance();
+            var blockState = state.blockState;
+            var model = client.getModelManager().getBlockStateModelSet().get(blockState);
+            var renderer = Renderer.get();
+            var collector = new QuadEdgeCollector(consumer, this.color, this.lineWidth);
+            var emitter = renderer.quadEmitter(quad -> collector.emitMeshQuad(pose, quad));
+            renderer.altModelBlockRenderer(false, false, client.getBlockColors()).tesselateBlock(
+                emitter, 0, 0, 0, state, state.blockPos, blockState, model, blockState.getSeed(state.randomSeedPos)
+            );
+            collector.flush();
+        });
     }
 
     @Override
     public void submitBreakingBlockModel(PoseStack poseStack, List<BlockStateModelPart> parts, int progress, boolean isTranslucent) {
         this.delegate.submitBreakingBlockModel(poseStack, parts, progress, isTranslucent);
+    }
+
+    @Override
+    public void submitBreakingBlockModel(
+        PoseStack poseStack, List<BlockStateModelPart> parts, Mesh mesh, int progress, boolean isTranslucent
+    ) {
+        this.delegate.submitBreakingBlockModel(poseStack, parts, mesh, progress, isTranslucent);
+    }
+
+    @Override
+    public <T extends SubmitNode> void submitCustom(SubmitRenderPhase<T> phase, T submit) {
+        this.delegate.submitCustom(phase, submit);
     }
 
     @Override
