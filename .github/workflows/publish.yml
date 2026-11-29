@@ -13,6 +13,22 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - name: Validate publishing configuration
+        env:
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+        run: |
+          if [[ -z "$MODRINTH_PROJECT_ID" || -z "$MODRINTH_TOKEN" ]]; then
+            echo "::error::Set the MODRINTH_PROJECT_ID variable and MODRINTH_TOKEN secret."
+            exit 1
+          fi
+          if [[ ! "$CURSEFORGE_PROJECT_ID" =~ ^[1-9][0-9]*$ || -z "$CURSEFORGE_TOKEN" ]]; then
+            echo "::error::Set the numeric CURSEFORGE_PROJECT_ID variable and CURSEFORGE_TOKEN secret."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
 
       - name: Set up JDK
@@ -29,8 +45,16 @@ jobs:
       # Pull just the top section of CHANGELOG.md (from the first version
       # header down to — but not including — the next one) into a file we can
       # hand to mc-publish as the release notes.
-      - name: Extract latest changelog section
+      - name: Read release metadata
+        id: release
         run: |
+          version="$(sed -n 's/^mod_version=//p' gradle.properties)"
+          tag="v$version"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            tag="$GITHUB_REF_NAME"
+          fi
+          printf 'version=%s\ntag=%s\n' "$version" "$tag" >> "$GITHUB_OUTPUT"
+
           awk '
             /^[0-9]+\.[0-9]+\.[0-9]+\+/ { if (seen) exit; seen=1 }
             seen { print }
@@ -41,17 +65,19 @@ jobs:
       - name: Publish
         uses: Kir-Antipov/mc-publish@v3.3
         with:
-          # TODO: Replace with your Modrinth slug/ID and CurseForge project ID once created
-          modrinth-id: TODO_MODRINTH_ID
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
-          curseforge-id: TODO_CURSEFORGE_ID
+          curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          files: build/libs/!(*-sources).jar
+          github-tag: ${{ steps.release.outputs.tag }}
+          github-commitish: ${{ github.sha }}
+          files: build/libs/entity-outlines-${{ steps.release.outputs.version }}.jar
           loaders: fabric
           # game-versions and dependencies are inferred from fabric.mod.json
           # (minecraft ">=26.3 <26.4"), so the supported-versions list lives in
           # exactly one place instead of being duplicated here.
+          version: ${{ steps.release.outputs.version }}
           version-type: release
           changelog-file: RELEASE_NOTES.md
 
@@ -59,11 +85,13 @@ jobs:
       # project page stays current with every release.
       - name: Sync Modrinth description from README
         env:
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: |
           jq -Rs '{body: .}' README.md > body.json
           curl -sS --fail-with-body \
-            -X PATCH "https://api.modrinth.com/v2/project/TODO_MODRINTH_ID" \
+            -X PATCH "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID" \
+            -A "$GITHUB_REPOSITORY release workflow" \
             -H "Authorization: $MODRINTH_TOKEN" \
             -H "Content-Type: application/json" \
             --data @body.json
