@@ -6,7 +6,6 @@ import net.minecraft.client.renderer.debug.DebugRenderer;
 import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -30,7 +29,6 @@ public class DebugRendererMixin {
         if (client.level == null) {
             return;
         }
-        long fadeInMillis = Util.toMillis(client.options.chunkSectionFadeInTime().get());
         int color = ARGB.opaque(EntityOutlinesClient.CONFIG.hitboxColor.getRGB());
         float lineWidth = (float) EntityOutlinesClient.CONFIG.hitboxLineWidth;
 
@@ -41,7 +39,7 @@ public class DebugRendererMixin {
             float entityPartialTick = client.getDeltaTracker().getGameTimeDeltaPartialTick(
                 !client.level.tickRateManager().isEntityFrozen(entity)
             );
-            if (!client.levelExtractor.isEntityVisible(entity, frustum, camX, camY, camZ, entityPartialTick, fadeInMillis)) {
+            if (!client.getEntityRenderDispatcher().shouldRender(entity, frustum, camX, camY, camZ)) {
                 continue;
             }
             Vec3 offset = entity.getPosition(entityPartialTick).subtract(entity.position());

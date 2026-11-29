@@ -62,7 +62,7 @@ public final class EntityFilterMatcher {
             return true;
         }
         for (TagKey<EntityType<?>> tag : tagKeys) {
-            if (entity.typeHolder().is(tag)) {
+            if (entity.getType().is(tag)) {
                 return true;
             }
         }

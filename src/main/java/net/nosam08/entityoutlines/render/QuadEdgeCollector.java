@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashSet;
 import java.util.Set;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -139,11 +139,6 @@ public final class QuadEdgeCollector implements VertexConsumer {
 
     @Override
     public VertexConsumer setUv2(int u, int v) {
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setUv3(float u, float v) {
         return this;
     }
 

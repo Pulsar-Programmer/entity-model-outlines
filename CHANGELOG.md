@@ -1,3 +1,8 @@
+1.0.0+1.21.11
+- Backports Entity Outlines to Minecraft 1.21.11 on Fabric.
+- Includes targeted model outlines with adjustable thickness, entity and tag filtering, and custom hitboxes.
+- Supports hiding vanilla hitbox eye and look lines, configurable keybinds, and the WalksyLib config screen in Mod Menu.
+
 1.0.0+26.3
 - Initial release of Entity Outlines for Minecraft 26.3 (Fabric)
 - WalksyLib configuration screen with Mod Menu integration

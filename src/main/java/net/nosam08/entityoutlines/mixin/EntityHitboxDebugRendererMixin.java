@@ -40,7 +40,7 @@ public class EntityHitboxDebugRendererMixin {
         )
     )
     private GizmoProperties entityoutlines$maybeHideDirectionArrow(Vec3 start, Vec3 end, int color) {
-        if (EntityOutlinesClient.CONFIG.enabled && EntityOutlinesClient.CONFIG.hideVanillaDebugExtras) {
+        if (EntityOutlinesClient.CONFIG.enabled && EntityOutlinesClient.CONFIG.hideVanillaDebugExtras && color == 0xFF0000FF) {
             return null;
         }
         return Gizmos.arrow(start, end, color);
