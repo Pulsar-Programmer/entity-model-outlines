@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "net.nosam08.entityoutlines.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "DebugRendererMixin",
+    "EntityHitboxDebugRendererMixin",
+    "EntityRenderDispatcherMixin",
+    "EntityRendererMixin",
+    "EntityRenderStateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
