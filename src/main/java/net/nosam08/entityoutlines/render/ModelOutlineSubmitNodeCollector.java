@@ -2,6 +2,7 @@ package net.nosam08.entityoutlines.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.model.Model;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -20,12 +22,14 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -146,6 +150,28 @@ public class ModelOutlineSubmitNodeCollector implements SubmitNodeCollector {
         int outlineColor
     ) {
         this.delegate.submitBlockModel(poseStack, renderType, model, red, green, blue, lightCoords, overlayCoords, outlineColor);
+        submitBlockOutline(poseStack, model, 42L);
+    }
+
+    @Override
+    public void submitBlock(
+        PoseStack poseStack, BlockState state, int lightCoords, int overlayCoords, int outlineColor,
+        BlockAndTintGetter level, BlockPos pos
+    ) {
+        this.delegate.submitBlock(poseStack, state, lightCoords, overlayCoords, outlineColor, level, pos);
+        if (state.getRenderShape() == RenderShape.MODEL) {
+            submitBlockOutline(poseStack, Minecraft.getInstance().getBlockRenderer().getBlockModel(state), 42L);
+        }
+    }
+
+    @Override
+    public void submitBlockStateModel(
+        PoseStack poseStack, Function<ChunkSectionLayer, RenderType> renderTypes, BlockStateModel model,
+        float red, float green, float blue, int lightCoords, int overlayCoords, int outlineColor,
+        BlockAndTintGetter level, BlockPos pos, BlockState state
+    ) {
+        this.delegate.submitBlockStateModel(poseStack, renderTypes, model, red, green, blue, lightCoords,
+            overlayCoords, outlineColor, level, pos, state);
         submitBlockOutline(poseStack, model, 42L);
     }
 

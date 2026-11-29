@@ -10,6 +10,10 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.phys.HitResult;
 import net.nosam08.entityoutlines.config.EntityOutlinesConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,6 +43,7 @@ public class EntityOutlinesClient implements ClientModInitializer {
 
     private static Config walksyConfig;
     private static final EntityFilterMatcher ENTITY_MATCHER = new EntityFilterMatcher();
+    private static Entity arrowTarget;
 
     @Override
     public void onInitializeClient() {
@@ -70,22 +75,55 @@ public class EntityOutlinesClient implements ClientModInitializer {
         }
     }
 
+    public static void updateArrowTarget(Minecraft client, float partialTick) {
+        arrowTarget = null;
+        Entity camera = client.getCameraEntity();
+        if (!CONFIG.enabled || (!CONFIG.highlightModel && !CONFIG.highlightHitbox)
+            || client.level == null || client.player == null || camera == null || client.crosshairPickEntity != null) {
+            return;
+        }
+
+        // Keep vanilla interactions intact. Raycast for arrows only when vanilla has no entity target.
+        double range = client.player.entityInteractionRange();
+        var start = camera.getEyePosition(partialTick);
+        var ray = camera.getViewVector(partialTick).scale(range);
+        var hit = ProjectileUtil.getEntityHitResult(
+            camera, start, start.add(ray), camera.getBoundingBox().expandTowards(ray).inflate(1.0),
+            entity -> entity instanceof AbstractArrow && !entity.isRemoved(), range * range
+        );
+        if (hit != null) {
+            var blockHit = camera.pick(range, partialTick, false);
+            if (blockHit.getType() == HitResult.Type.MISS
+                || start.distanceToSqr(hit.getLocation()) < start.distanceToSqr(blockHit.getLocation())) {
+                arrowTarget = hit.getEntity();
+            }
+        }
+    }
+
+    public static Entity getHighlightTarget(Minecraft client) {
+        if (client.crosshairPickEntity != null) {
+            return client.crosshairPickEntity;
+        }
+        return arrowTarget != null && !arrowTarget.isRemoved() && arrowTarget.level() == client.level
+            ? arrowTarget : null;
+    }
+
+    public static Entity getModelEntity(Entity entity) {
+        return entity instanceof EnderDragonPart part ? part.parentMob : entity;
+    }
+
     public static boolean shouldHighlightModel(Minecraft client, Entity entity) {
-        if (!CONFIG.enabled || !CONFIG.highlightModel || entity == null) {
-            return false;
-        }
-        if (isFirstPersonCameraEntity(client, entity) || client.crosshairPickEntity != entity) {
-            return false;
-        }
-        ENTITY_MATCHER.updateIfNeeded(CONFIG.entityFilterList);
-        return ENTITY_MATCHER.shouldHighlight(entity, CONFIG.entityFilterMode);
+        Entity target = getModelEntity(getHighlightTarget(client));
+        return CONFIG.highlightModel && entity == target && isHighlightAllowed(client, target);
     }
 
     public static boolean shouldHighlightHitbox(Minecraft client, Entity entity) {
-        if (!CONFIG.enabled || !CONFIG.highlightHitbox || entity == null) {
-            return false;
-        }
-        if (isFirstPersonCameraEntity(client, entity) || client.crosshairPickEntity != entity) {
+        return CONFIG.highlightHitbox && entity == getHighlightTarget(client)
+            && isHighlightAllowed(client, getModelEntity(entity));
+    }
+
+    private static boolean isHighlightAllowed(Minecraft client, Entity entity) {
+        if (!CONFIG.enabled || entity == null || isFirstPersonCameraEntity(client, entity)) {
             return false;
         }
         ENTITY_MATCHER.updateIfNeeded(CONFIG.entityFilterList);
