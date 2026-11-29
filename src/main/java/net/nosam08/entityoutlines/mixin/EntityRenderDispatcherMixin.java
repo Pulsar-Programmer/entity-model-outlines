@@ -52,16 +52,16 @@ public class EntityRenderDispatcherMixin {
         PoseStack poseStack, SubmitNodeCollector collector, CallbackInfo ci
     ) {
         AABB box = ((EntityRenderStateOutlineExt) state).entityoutlines$getHitbox();
-        if (box == null) {
+        int color = EntityOutlinesClient.CONFIG.hitboxColor.getRGB();
+        if (box == null || ARGB.alpha(color) == 0) {
             return;
         }
-        int color = EntityOutlinesClient.CONFIG.hitboxColor.getRGB();
         float width = (float) EntityOutlinesClient.CONFIG.hitboxLineWidth;
         poseStack.pushPose();
         poseStack.translate(x, y, z);
         collector.submitCustomGeometry(poseStack, OutlineRenderTypes.lines(width), (pose, consumer) ->
             ShapeRenderer.renderLineBox(pose, consumer, box,
-                ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color), 1.0f));
+                ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color), ARGB.alphaFloat(color)));
         poseStack.popPose();
     }
 }

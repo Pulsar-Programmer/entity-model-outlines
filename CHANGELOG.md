@@ -1,3 +1,9 @@
+1.0.1+1.21.10
+- Keep entity models visible and outlined, including primed TNT, TNT minecart cargo, item frames, and falling blocks.
+- Outline the Ender Dragon and highlight the targeted body part's hitbox.
+- Honor custom hitbox opacity and show hitboxes for targetable invisible entities.
+- Highlight arrows in reach when no vanilla entity is targeted, with block occlusion and entity filtering.
+
 1.0.0+1.21.10
 - Backports Entity Outlines to Minecraft 1.21.10 on Fabric.
 - Includes targeted model outlines with adjustable thickness, entity and tag filtering, and custom hitboxes.

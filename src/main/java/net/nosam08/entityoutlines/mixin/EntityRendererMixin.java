@@ -19,8 +19,11 @@ public class EntityRendererMixin<T extends Entity, S extends EntityRenderState> 
         Minecraft client = Minecraft.getInstance();
         EntityRenderStateOutlineExt outlineState = (EntityRenderStateOutlineExt) state;
         outlineState.entityoutlines$setShouldOutline(EntityOutlinesClient.shouldHighlightModel(client, entity));
-        outlineState.entityoutlines$setHitbox(!entity.isInvisible() && EntityOutlinesClient.shouldHighlightHitbox(client, entity)
-            ? entity.getBoundingBox().move(entity.position().scale(-1.0))
+        Entity target = EntityOutlinesClient.getHighlightTarget(client);
+        outlineState.entityoutlines$setHitbox(EntityOutlinesClient.getModelEntity(target) == entity
+            && EntityOutlinesClient.shouldHighlightHitbox(client, target)
+            ? target.getBoundingBox().move(target.getPosition(partialTick)
+                .subtract(target.position()).subtract(entity.getPosition(partialTick)))
             : null);
     }
 }

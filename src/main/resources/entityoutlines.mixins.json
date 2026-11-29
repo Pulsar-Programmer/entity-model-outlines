@@ -6,7 +6,8 @@
     "HitboxFeatureRendererMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
-    "EntityRenderStateMixin"
+    "EntityRenderStateMixin",
+    "GameRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
