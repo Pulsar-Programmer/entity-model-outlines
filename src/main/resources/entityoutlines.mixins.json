@@ -1,10 +1,9 @@
 {
   "required": true,
   "package": "net.nosam08.entityoutlines.mixin",
-  "compatibilityLevel": "JAVA_25",
+  "compatibilityLevel": "JAVA_21",
   "client": [
-    "DebugRendererMixin",
-    "EntityHitboxDebugRendererMixin",
+    "HitboxFeatureRendererMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
     "EntityRenderStateMixin"

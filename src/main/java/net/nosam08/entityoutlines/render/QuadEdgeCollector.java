@@ -4,10 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.HashSet;
 import java.util.Set;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.client.renderer.block.model.BakedQuad;
 import org.joml.Matrix4fc;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
 /**
  * Captures quad vertices submitted by entity/block/item renderers, deduplicates shared
@@ -19,7 +18,6 @@ public final class QuadEdgeCollector implements VertexConsumer {
 
     private final VertexConsumer lineConsumer;
     private final int color;
-    private final float lineWidth;
     private final Set<EdgeKey> seenEdges = new HashSet<>();
 
     private final float[][] quadVerts = new float[4][3];
@@ -30,26 +28,30 @@ public final class QuadEdgeCollector implements VertexConsumer {
     private final Vector3f tmpC = new Vector3f();
     private final Vector3f tmpD = new Vector3f();
 
-    public QuadEdgeCollector(VertexConsumer lineConsumer, int color, float lineWidth) {
+    public QuadEdgeCollector(VertexConsumer lineConsumer, int color) {
         this.lineConsumer = lineConsumer;
         this.color = color;
-        this.lineWidth = lineWidth;
     }
 
     public void emitBakedQuad(PoseStack.Pose pose, BakedQuad quad) {
         Matrix4fc mat = pose.pose();
-        transform(mat, quad.position0(), this.tmpA);
-        transform(mat, quad.position1(), this.tmpB);
-        transform(mat, quad.position2(), this.tmpC);
-        transform(mat, quad.position3(), this.tmpD);
+        transform(mat, quad, 0, this.tmpA);
+        transform(mat, quad, 1, this.tmpB);
+        transform(mat, quad, 2, this.tmpC);
+        transform(mat, quad, 3, this.tmpD);
         addEdge(this.tmpA.x, this.tmpA.y, this.tmpA.z, this.tmpB.x, this.tmpB.y, this.tmpB.z);
         addEdge(this.tmpB.x, this.tmpB.y, this.tmpB.z, this.tmpC.x, this.tmpC.y, this.tmpC.z);
         addEdge(this.tmpC.x, this.tmpC.y, this.tmpC.z, this.tmpD.x, this.tmpD.y, this.tmpD.z);
         addEdge(this.tmpD.x, this.tmpD.y, this.tmpD.z, this.tmpA.x, this.tmpA.y, this.tmpA.z);
     }
 
-    private static void transform(Matrix4fc mat, Vector3fc src, Vector3f dst) {
-        mat.transformPosition(src.x(), src.y(), src.z(), dst);
+    private static void transform(Matrix4fc mat, BakedQuad quad, int vertex, Vector3f dst) {
+        mat.transformPosition(coordinate(quad, vertex, 0), coordinate(quad, vertex, 1), coordinate(quad, vertex, 2), dst);
+    }
+
+    static float coordinate(BakedQuad quad, int vertex, int axis) {
+        int[] vertices = quad.vertices();
+        return Float.intBitsToFloat(vertices[vertex * (vertices.length / 4) + axis]);
     }
 
     @Override
@@ -109,12 +111,10 @@ public final class QuadEdgeCollector implements VertexConsumer {
 
         this.lineConsumer.addVertex(ax, ay, az)
             .setColor(this.color)
-            .setNormal(nx, ny, nz)
-            .setLineWidth(this.lineWidth);
+            .setNormal(nx, ny, nz);
         this.lineConsumer.addVertex(bx, by, bz)
             .setColor(this.color)
-            .setNormal(nx, ny, nz)
-            .setLineWidth(this.lineWidth);
+            .setNormal(nx, ny, nz);
     }
 
     @Override
@@ -143,17 +143,7 @@ public final class QuadEdgeCollector implements VertexConsumer {
     }
 
     @Override
-    public VertexConsumer setUv3(float u, float v) {
-        return this;
-    }
-
-    @Override
     public VertexConsumer setNormal(float nx, float ny, float nz) {
-        return this;
-    }
-
-    @Override
-    public VertexConsumer setLineWidth(float width) {
         return this;
     }
 

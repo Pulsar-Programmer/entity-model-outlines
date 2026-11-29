@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -16,7 +16,7 @@ import net.nosam08.entityoutlines.config.FilterMode;
  */
 public final class EntityFilterMatcher {
     private List<String> lastEntries = List.of();
-    private Set<Identifier> entityIds = Set.of();
+    private Set<ResourceLocation> entityIds = Set.of();
     private Set<TagKey<EntityType<?>>> tagKeys = Set.of();
 
     public void updateIfNeeded(List<String> entries) {
@@ -26,7 +26,7 @@ public final class EntityFilterMatcher {
         if (entries.equals(lastEntries)) {
             return;
         }
-        Set<Identifier> nextIds = new HashSet<>();
+        Set<ResourceLocation> nextIds = new HashSet<>();
         Set<TagKey<EntityType<?>>> nextTags = new HashSet<>();
         for (String raw : entries) {
             if (raw == null) {
@@ -37,12 +37,12 @@ public final class EntityFilterMatcher {
                 continue;
             }
             if (trimmed.startsWith("#")) {
-                Identifier id = Identifier.tryParse(trimmed.substring(1).trim());
+                ResourceLocation id = ResourceLocation.tryParse(trimmed.substring(1).trim());
                 if (id != null) {
                     nextTags.add(TagKey.create(Registries.ENTITY_TYPE, id));
                 }
             } else {
-                Identifier id = Identifier.tryParse(trimmed);
+                ResourceLocation id = ResourceLocation.tryParse(trimmed);
                 if (id != null) {
                     nextIds.add(id);
                 }
@@ -57,12 +57,12 @@ public final class EntityFilterMatcher {
         if (entity == null) {
             return false;
         }
-        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
         if (entityIds.contains(id)) {
             return true;
         }
         for (TagKey<EntityType<?>> tag : tagKeys) {
-            if (entity.typeHolder().is(tag)) {
+            if (entity.getType().is(tag)) {
                 return true;
             }
         }

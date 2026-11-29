@@ -7,7 +7,7 @@ import main.walksy.lib.api.config.value.ListIcon;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 
@@ -46,11 +46,11 @@ public final class EntityFilterEntries implements ListEntries {
     @Override
     public ListIcon icon(String value) {
         if (value != null && value.startsWith("#")) {
-            Identifier id = Identifier.tryParse(value.substring(1).trim());
+            ResourceLocation id = ResourceLocation.tryParse(value.substring(1).trim());
             if (id != null) {
                 TagKey<EntityType<?>> tagKey = TagKey.create(Registries.ENTITY_TYPE, id);
                 for (Holder<EntityType<?>> holder : BuiltInRegistries.ENTITY_TYPE.getTagOrEmpty(tagKey)) {
-                    Identifier entityId = BuiltInRegistries.ENTITY_TYPE.getKey(holder.value());
+                    ResourceLocation entityId = BuiltInRegistries.ENTITY_TYPE.getKey(holder.value());
                     return entities.icon(entityId.toString());
                 }
             }

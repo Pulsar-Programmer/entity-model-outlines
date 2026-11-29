@@ -16,8 +16,11 @@ public class EntityRendererMixin<T extends Entity, S extends EntityRenderState> 
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void entityoutlines$markOutlineState(T entity, S state, float partialTick, CallbackInfo ci) {
-        ((EntityRenderStateOutlineExt) state).entityoutlines$setShouldOutline(
-            EntityOutlinesClient.shouldHighlightModel(Minecraft.getInstance(), entity)
-        );
+        Minecraft client = Minecraft.getInstance();
+        EntityRenderStateOutlineExt outlineState = (EntityRenderStateOutlineExt) state;
+        outlineState.entityoutlines$setShouldOutline(EntityOutlinesClient.shouldHighlightModel(client, entity));
+        outlineState.entityoutlines$setHitbox(!entity.isInvisible() && EntityOutlinesClient.shouldHighlightHitbox(client, entity)
+            ? entity.getBoundingBox().move(entity.position().scale(-1.0))
+            : null);
     }
 }

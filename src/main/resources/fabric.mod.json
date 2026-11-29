@@ -14,6 +14,7 @@
 	"license": "CC0-1.0",
 	"icon": "assets/entityoutlines/icon.png",
 	"environment": "client",
+	"accessWidener": "entityoutlines.accesswidener",
 	"mixins": [
 		"entityoutlines.mixins.json"
 	],
@@ -27,8 +28,8 @@
 	},
 	"depends": {
 		"fabricloader": ">=${loader_version}",
-		"minecraft": ">=26.3 <26.4",
-		"java": ">=25",
+		"minecraft": "${minecraft_version}",
+		"java": ">=21",
 		"fabric-api": ">=${fabric_version}",
 		"walksylib": ">=${walksylib_version}"
 	},

@@ -51,8 +51,8 @@ public class EntityOutlinesClient implements ClientModInitializer {
             CONFIG.enabled = !CONFIG.enabled;
             saveConfig();
             if (client.player != null) {
-                client.player.sendOverlayMessage(
-                    Component.literal("Entity Outlines: " + (CONFIG.enabled ? "Enabled" : "Disabled"))
+                client.player.displayClientMessage(
+                    Component.literal("Entity Outlines: " + (CONFIG.enabled ? "Enabled" : "Disabled")), true
                 );
             }
         }
@@ -60,8 +60,8 @@ public class EntityOutlinesClient implements ClientModInitializer {
             CONFIG.highlightHitbox = !CONFIG.highlightHitbox;
             saveConfig();
             if (client.player != null) {
-                client.player.sendOverlayMessage(
-                    Component.literal("Entity Hitboxes: " + (CONFIG.highlightHitbox ? "Enabled" : "Disabled"))
+                client.player.displayClientMessage(
+                    Component.literal("Entity Hitboxes: " + (CONFIG.highlightHitbox ? "Enabled" : "Disabled")), true
                 );
             }
         }
