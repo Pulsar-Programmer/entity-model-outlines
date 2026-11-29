@@ -34,3 +34,9 @@ jobs:
             -H "Content-Type: application/json" \
             --data @body.json
           echo "Modrinth description synced from README.md"
+
+          project="$(curl -fsS \
+            -A "$GITHUB_REPOSITORY description sync" \
+            -H "Authorization: $MODRINTH_TOKEN" \
+            "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID")"
+          jq -er '"Modrinth project status is \(.status)"' <<< "$project" | tee -a "$GITHUB_STEP_SUMMARY"
