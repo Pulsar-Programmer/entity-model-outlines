@@ -2,12 +2,19 @@
 
 # Entity Outlines
 
-A client-side Fabric mod for Minecraft 26.3 combining targeted **entity model outlines**, **customizable hitboxes**, and **particle management**, configured with **WalksyLib** and **Mod Menu**.
+A client-side Fabric mod that highlights the entity under your crosshair. Customize model outlines and hitboxes with **WalksyLib** and **Mod Menu**.
 
 ## Features
 
-- **Entity Model Outlines**: Highlights the 3D **model** of entities (not just their hitbox) using a configurable color (including rainbow/pulse via WalksyLib), either when targeted within reach or for all matching entities.
+- **Entity Model Outlines**: Draws the targeted entity’s model edges with configurable color and thickness. WalksyLib also provides rainbow and pulse colors.
 - **Whitelist / Blacklist Entity & Tag Filtering**: Filter by entity ID (e.g. `minecraft:armor_stand`, `minecraft:item_frame`) or entity tag (e.g. `#minecraft:skeletons`), with a one-click preset for hard-to-see entities.
-- **Customizable Hitboxes**: Optionally render entity hitboxes with custom color, line width, targeted-only toggle, and an option to hide vanilla F3+B eye height / look vector debug lines.
-- **Particle Manager**: One-click toggle to disable explosion particles (`minecraft:explosion`, `minecraft:explosion_emitter`) plus a Whitelist / Blacklist particle filter.
+- **Customizable Hitboxes**: Optionally render entity hitboxes with custom color, line width, and an option to hide vanilla F3+B eye height / look vector debug lines.
 - **Keybinds**: Toggle Entity Outlines, toggle Hitbox highlighting, or open the WalksyLib config screen directly.
+
+## Screenshots
+
+![Model outline](https://raw.githubusercontent.com/Pulsar-Programmer/entity-model-outlines/main/assets/gallery/model-outline.png)
+
+![Custom hitbox](https://raw.githubusercontent.com/Pulsar-Programmer/entity-model-outlines/main/assets/gallery/custom-hitbox.png)
+
+![Mod configuration](https://raw.githubusercontent.com/Pulsar-Programmer/entity-model-outlines/main/assets/gallery/mod-configuration.png)

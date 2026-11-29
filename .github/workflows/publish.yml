@@ -74,25 +74,7 @@ jobs:
           github-commitish: ${{ github.sha }}
           files: build/libs/entity-outlines-${{ steps.release.outputs.version }}.jar
           loaders: fabric
-          # game-versions and dependencies are inferred from fabric.mod.json
-          # (minecraft ">=26.3 <26.4"), so the supported-versions list lives in
-          # exactly one place instead of being duplicated here.
+          # Supported game versions and dependencies come from fabric.mod.json.
           version: ${{ steps.release.outputs.version }}
           version-type: release
           changelog-file: RELEASE_NOTES.md
-
-      # Sync the Modrinth project description (body) from README.md so the
-      # project page stays current with every release.
-      - name: Sync Modrinth description from README
-        env:
-          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-        run: |
-          jq -Rs '{body: .}' README.md > body.json
-          curl -sS --fail-with-body \
-            -X PATCH "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID" \
-            -A "$GITHUB_REPOSITORY release workflow" \
-            -H "Authorization: $MODRINTH_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data @body.json
-          echo "Modrinth description synced from README.md"
