@@ -1,0 +1,36 @@
+name: Sync Modrinth description
+
+# Keeps the Modrinth project description in step with README.md without
+# waiting for the next release.
+on:
+  push:
+    branches: [main]
+    paths: [README.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync Modrinth description from README
+        env:
+          MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          if [[ -z "$MODRINTH_PROJECT_ID" || -z "$MODRINTH_TOKEN" ]]; then
+            echo "::error::Set the MODRINTH_PROJECT_ID variable and MODRINTH_TOKEN secret."
+            exit 1
+          fi
+          jq -Rs '{body: .}' README.md > body.json
+          curl -sS --fail-with-body \
+            -X PATCH "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID" \
+            -A "$GITHUB_REPOSITORY description sync" \
+            -H "Authorization: $MODRINTH_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data @body.json
+          echo "Modrinth description synced from README.md"
