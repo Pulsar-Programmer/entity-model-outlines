@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version '1.18.3'
+	id 'net.fabricmc.fabric-loom' version '1.19.7'
 	id 'maven-publish'
 }
 
@@ -30,7 +30,7 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
 	// WalksyLib — builder-based config library that supplies the Mod Menu config screen.
-	implementation("maven.modrinth:walksylib:${project.walksylib_version}") {
+	compileOnly("maven.modrinth:walksylib:${project.walksylib_version}") {
 		exclude(group: "net.fabricmc.fabric-api")
 	}
 

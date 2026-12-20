@@ -4,6 +4,10 @@
 
 A client-side Fabric mod that highlights the entity under your crosshair. Customize model outlines and hitboxes with **WalksyLib** and **Mod Menu**.
 
+## Minecraft 26.4.1
+
+Install both JARs from the [26.4.1 release](https://github.com/Pulsar-Programmer/entity-model-outlines/releases/tag/v1.0.1%2B26.4.1) with Fabric API 0.169.3 and Fabric Loader 0.20.1 or newer. The included WalksyLib build targets 26.4.1. For development, place that library in `run/mods` before running `./gradlew runClient`.
+
 ## Features
 
 - **Entity Model Outlines**: Draws the targeted entity’s model edges with configurable color and thickness. WalksyLib also provides rainbow and pulse colors.

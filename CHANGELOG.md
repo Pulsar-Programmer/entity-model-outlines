@@ -1,3 +1,7 @@
+1.0.1+26.4.1
+- Port the 26.3 release to Minecraft 26.4.1 with Fabric Loader 0.20.1 and Fabric API 0.169.3.
+- Install the accompanying WalksyLib 2.0.10 build for 26.4.1 to configure outlines and hitboxes.
+
 1.0.1+26.3
 - Keep entity models visible and outlined, including primed TNT, TNT minecart cargo, item frames, and falling blocks.
 - Outline the Ender Dragon and highlight the targeted body part's hitbox.

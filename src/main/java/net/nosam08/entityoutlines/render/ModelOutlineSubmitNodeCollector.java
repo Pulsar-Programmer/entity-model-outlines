@@ -177,7 +177,7 @@ public class ModelOutlineSubmitNodeCollector implements SubmitNodeCollector {
         int outlineColor,
         int[] tintLayers,
         ItemQuads quads,
-        MeshView mesh,
+        Mesh mesh,
         ItemStackRenderState.FoilType foilType
     ) {
         this.delegate.submitItem(
